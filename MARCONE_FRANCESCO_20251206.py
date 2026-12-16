@@ -12,7 +12,7 @@ media_collection = db["media"]
 class MediaHandler(tornado.web.RequestHandler):
 
     async def get(self):
-        filtro = {}  #Dizionari che corrisponde al filtro della query
+        filtro_generale = []  #Dizionari che corrisponde al filtro della query, totale che comprende i vari campi ({},{})
 
         title = self.get_query_argument("title", None)      #get query arg. da errore se il campo non c'è, con None viene assegnato questo in caso di mancato ritrovamento
         category = self.get_query_argument("category",None)
@@ -20,24 +20,25 @@ class MediaHandler(tornado.web.RequestHandler):
         min_rating = self.get_query_argument("min_rating",None)
 
         lista_query = [title,category,genre,min_rating]
+        filtro_elementi =  {}
 
         if title:
-            filtro["title"] = title
+            filtro_elementi["title"] = title
 
-        if category:
-            filtro["category"] = category
+        if category:  #!!FARE CONTROLLO SULLA CATEGORIA E RELATIVA RISPOSTA ERRATA, CON STATUS CODE ERROR 404 self.set_status(404)
+            filtro_elementi["category"] = category
 
         if genre:    
-            filtro["genre"] = genre
+            filtro_elementi["genre"] = genre
 
-        if min_rating:
-            filtro["min_rating"] = min_rating
+        if min_rating: #!! FARE CONTROLLO SUL VOTO MAX O MIN
+            filtro_elementi["rating"] = {"$gte":int(min_rating)}            #Query con chiave rating corrisponde a : {"$gte":voto}  cerco i voti maggiori o uguali a quello
 
 
         print(lista_query)
-        print(filtro)
+        print(filtro_elementi)
 
-        richiesta = await media_collection.find(filtro).to_list()
+        richiesta = await media_collection.find(filtro_elementi,{"_id":0}).to_list()
         print(richiesta)
         self.write({"richiesta":richiesta})
 
@@ -47,8 +48,20 @@ class MediaHandler(tornado.web.RequestHandler):
 
 class MediaHandler_id(tornado.web.RequestHandler):
 
-    async def get(self):
-        pass
+    async def get(self, id): #CASO della richieta di un dato preciso tramite ID
+        if not ObjectId.is_valid(id):
+            self.set_status(404)
+            self.write({"errore": "studente non trovato"})
+
+        studente = await media_collection.find_one({"_id": ObjectId(id)})
+        if studente is None:
+            self.set_status(404)
+            self.write({"errore": "studente non trovato"})
+            return
+
+        studente["_id"] = id
+        self.write(studente) 
+        
 
     async def put(self):
             pass
