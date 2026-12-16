@@ -25,21 +25,24 @@ class MediaHandler(tornado.web.RequestHandler):
         if title:
             filtro_elementi["title"] = title
 
-        if category:  #!!FARE CONTROLLO SULLA CATEGORIA E RELATIVA RISPOSTA ERRATA, CON STATUS CODE ERROR 404 self.set_status(404)
-            filtro_elementi["category"] = category
+        if category:  
+            if category == "film" or category == "serie":
+                filtro_elementi["category"] = category
+            else:
+                self.set_status(404)    #!STATUS CODE ERROR 404
+                pass
 
         if genre:    
             filtro_elementi["genre"] = genre
 
-        if min_rating: #!! FARE CONTROLLO SUL VOTO MAX O MIN
-            filtro_elementi["rating"] = {"$gte":int(min_rating)}            #Query con chiave rating corrisponde a : {"$gte":voto}  cerco i voti maggiori o uguali a quello
-
-
-        print(lista_query)
-        print(filtro_elementi)
+        if min_rating: 
+            if  1 <= min_rating <= 10:
+                filtro_elementi["rating"] = {"$gte":int(min_rating)}            #Query con chiave rating corrisponde a : {"$gte":voto}  cerco i voti maggiori o uguali a quello
+            else:
+                self.set_status(404)    #!STATUS CODE ERROR 404
+                pass
 
         richiesta = await media_collection.find(filtro_elementi,{"_id":0}).to_list()
-        print(richiesta)
         self.write({"richiesta":richiesta})
 
     async def post(self):
