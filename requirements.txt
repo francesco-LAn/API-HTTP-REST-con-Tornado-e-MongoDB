@@ -1,0 +1,2 @@
+tornado==6.6.2
+pymongo==4.20.3
