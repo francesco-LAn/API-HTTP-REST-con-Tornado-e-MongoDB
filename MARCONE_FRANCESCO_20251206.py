@@ -146,14 +146,17 @@ class MediaHandler_id(tornado.web.RequestHandler):
         if not ObjectId.is_valid(id):
             self.set_status(404)
             self.write({"errore":"Codice non valido"})
+            return
 
         eliminazione = await media_collection.delete_one({"_id":ObjectId(id)})
-        if eliminazione.matched_count == 0:
+        if eliminazione.deleted_count == 0:
             self.set_status(404)
             self.write({"errore":"nessun contenuto trovato con questo ID"})
+            return
 
         else:
-            self.set_status(204)        #Eliminazione avvenuta con successo
+            self.set_status(204)        #Eliminazione avvenuta con successo, non permette di inviare un body in risposta
+            return
 
 def make_app():
     return tornado.web.Application([
