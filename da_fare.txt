@@ -1,0 +1,9 @@
+Passaggi:
+-Modificare i codici per evitare che i container cerchino di comunicare con localhost, ma inserire invece un IP della retetra container
+::Al posto di localhost scrivi mongo (cioè il nome del servizio definito sotto services: nel file compose.yaml).
+python
+client = AsyncMongoClient("mongodb://mongo:27017")   così non deve passare da fuori per arrivare al container che sta nella sua rete
+
+
+-Ricreare l-immagine DEL SERVER
+-Creare la rete dentro cui isnserire i due container > Server e DBmongo    ''' fa tutto docker compose in automatico
