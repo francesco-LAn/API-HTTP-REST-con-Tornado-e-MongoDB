@@ -35,7 +35,7 @@ class MediaHandler(tornado.web.RequestHandler):
         if genre:    
             filtro_elementi["genre"] = genre
 
-        if min_rating: 
+        if min_rating: #Min rating è sicuramente intero, dato che viene controllato prima dell'inserimento
             if  1 <= min_rating <= 10:
                 filtro_elementi["rating"] = {"$gte":int(min_rating)}            #Query con chiave rating corrisponde a : {"$gte":voto}  cerco i voti maggiori o uguali a quello
             else:
@@ -47,6 +47,7 @@ class MediaHandler(tornado.web.RequestHandler):
             riga["_id"] = str(riga["_id"])      #Converto ogni ID, in ogni riga del documento, in stringa stampabile
 
         self.write({"richiesta":richiesta})     #Invia la risposta al client
+        return
 
     async def post(self):
         body = json.loads(self.request.body)    #Ottengo il body dalla richiesta e lo converto in dizionario
@@ -89,16 +90,18 @@ class MediaHandler_id(tornado.web.RequestHandler):
         if not ObjectId.is_valid(id):               #Se l-ID passato non è valido nella conversione
             self.set_status(404)                    #Status code impostato a 404, richiesta errata
             self.write({"errore": "codice errato"})
+            return
 
         else:
             studente = await media_collection.find_one({"_id": ObjectId(id)})
             if studente is None:
                 self.set_status(404)
-                self.write({"errore": "studente non trovato"})
+                self.write({"errore": "documento non trovato"})
                 return
 
             studente["_id"] = id
             self.write(studente) 
+            return
         
 
     async def put(self,id):
@@ -127,6 +130,7 @@ class MediaHandler_id(tornado.web.RequestHandler):
         if not ObjectId.is_valid(id):
             self.set_status(404)                    #Status code impostato a 404, richiesta errata
             self.write({"errore": "Codice errato"})
+            return
 
         #Converto nel tipo del ID corretto utilizzabile dal MongoDB
         modifica = await media_collection.replace_one({"_id":ObjectId(id)},body)        #Modifico il documento che corrisponde all'ID passato, e ci inserisco il nuovo dizionario passato
@@ -140,6 +144,7 @@ class MediaHandler_id(tornado.web.RequestHandler):
         else:       #Altrimenti invio il nuovo documento modificato
             body["_id"] = id                    #Inserisco il campo id nel body per la rispota
             self.write(body)                    #Invio la risposta con le modifiche effettuate e l'ID
+            return
     
 
     async def delete(self,id):
