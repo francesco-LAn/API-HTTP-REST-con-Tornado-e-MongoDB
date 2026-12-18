@@ -1,0 +1,28 @@
+---
+#Applicazione database MongoDB e ServerTornado
+services:
+ tornado-web:
+  build: .
+  ports:
+   - "8888:8888"
+  depends_on:
+   - mongo
+  networks:
+   - rete
+
+  
+ mongo:
+  image: mongo:latest
+    #Raggiungibile solo dal tornado web, non collegamenti a porte esterne
+  volumes:
+   - mongo-dati:/data/db
+  networks:
+   - rete
+
+volumes:
+ mongo-dati:
+
+networks:
+ rete:
+  driver: bridge #Imposto in modalità bridge la rete custom
+...

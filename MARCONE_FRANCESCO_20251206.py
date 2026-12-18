@@ -5,7 +5,7 @@ import json
 from bson import ObjectId
 from pymongo import AsyncMongoClient
 
-client = AsyncMongoClient("mongodb://localhost:27017")
+client = AsyncMongoClient("mongodb://mongo:27017")
 db = client["media_db"]
 media_collection = db["media"]
 
@@ -19,7 +19,6 @@ class MediaHandler(tornado.web.RequestHandler):
         genre = self.get_query_argument("genre",None)
         min_rating = self.get_query_argument("min_rating",None)
 
-        lista_query = [title,category,genre,min_rating]
         filtro_elementi =  {}
 
         if title:
@@ -81,7 +80,7 @@ class MediaHandler(tornado.web.RequestHandler):
         #Aggiungo il campo Location tra gli header, serve per comunicare all-host qual'è l'endopint esatto per ricavare direttamente i dati sul documento creato ora
         # percorso media e poi l'ID è infatti l'endpoint da inserire per accedervi
         self.write(body)
-        pass
+        return
 
 
 class MediaHandler_id(tornado.web.RequestHandler):
@@ -128,7 +127,7 @@ class MediaHandler_id(tornado.web.RequestHandler):
             return 
         
         if not ObjectId.is_valid(id):
-            self.set_status(404)                    #Status code impostato a 404, richiesta errata
+            self.set_status(404)                  #Status code impostato a 404, richiesta errata
             self.write({"errore": "Codice errato"})
             return
 
@@ -162,6 +161,7 @@ class MediaHandler_id(tornado.web.RequestHandler):
         else:
             self.set_status(204)        #Eliminazione avvenuta con successo, non permette di inviare un body in risposta
             return
+
 
 def make_app():
     return tornado.web.Application([
